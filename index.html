@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="KING AI - Your Intelligent Royal Assistant with AI Chat, Image Generation, Monogram Maker, and Cinema Studio.">
+  <meta name="google-site-verification" content="HhuSB2fDTRhAe9mzmyd_brrq52RW0Gc5zlyOiAdfRI4" />
+  <link rel="manifest" href="./manifest.json">
+  <title>KING AI - Royal AI Suite</title>
+  
+  <!-- Tailwind CSS & Lucide Icons & Marked -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            king: {
+              gold: '#fbbf24',
+              goldDark: '#b45309',
+              crown: '#f59e0b',
+              navy: '#0b1120',
+              slate: '#0f172a',
+              card: '#1e293b',
+              border: '#334155'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;900&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-royal {
+      font-family: 'Cinzel', serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    }
+    .gold-glow {
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.25);
+    }
+  </style>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration:', err));
+      });
+    }
+  </script>
+</head>
+<body class="bg-king-navy text-slate-100 min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-king-slate/90 backdrop-blur-md border-b border-king-border sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <button id="mobileMenuBtn" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg gold-gradient-bg flex items-center justify-center text-slate-950 font-royal font-black text-sm shadow-md">
+          👑
+        </div>
+        <span class="font-royal font-bold text-lg tracking-wider gold-gradient-text">KING AI</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="switchTab('settings')" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 w-full h-[calc(100vh-57px)] lg:h-screen overflow-hidden">
+    
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-king-slate flex flex-col border-r border-king-border transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-king-border flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl gold-gradient-bg flex items-center justify-center text-slate-950 text-xl font-black shadow-lg gold-glow">
+            👑
+          </div>
+          <div>
+            <h1 class="font-royal font-bold text-lg gold-gradient-text leading-tight">KING AI</h1>
+            <p class="text-xs text-slate-400 font-medium">Royal Intelligence Suite</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="p-3 space-y-1 overflow-y-auto custom-scrollbar flex-1">
+        <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase px-3 py-2">Workspace</div>
+        
+        <button onclick="switchTab('chat')" id="nav-chat" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i>
+          <span>King AI Chat</span>
+        </button>
+
+        <button onclick="switchTab('image')" id="nav-image" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-800/70 hover:text-white">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+          <span>Image Creator</span>
+          <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">Studio</span>
+        </button>
+
+        <button onclick="switchTab('monogram')" id="nav-monogram" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-800/70 hover:text-white">
+          <i data-lucide="shield" class="w-4 h-4 text-amber-400"></i>
+          <span>Monogram Maker</span>
+        </button>
+
+        <button onclick="switchTab('cinema')" id="nav-cinema" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-800/70 hover:text-white">
+          <i data-lucide="film" class="w-4 h-4 text-rose-400"></i>
+          <span>Cinema Studio</span>
+        </button>
+
+        <button onclick="switchTab('tools')" id="nav-tools" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-800/70 hover:text-white">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400"></i>
+          <span>Prompt Tools</span>
+        </button>
+
+        <button onclick="switchTab('gallery')" id="nav-gallery" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-800/70 hover:text-white">
+          <i data-lucide="image" class="w-4 h-4 text-emerald-400"></i>
+          <span>Media Gallery</span>
+        </button>
+
+        <div class="pt-4 text-[11px] font-bold tracking-wider text-slate-400 uppercase px-3 py-2">Chat History</div>
+        <div id="chatHistoryList" class="space-y-1">
+          <!-- Dynamic chat sessions list -->
+        </div>
+      </div>
+
+      <!-- Bottom User & Settings -->
+      <div class="p-3 border-t border-king-border bg-slate-900/50 space-y-1">
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+          <span>App Settings</span>
+        </button>
+        <div class="px-3 py-2 flex items-center justify-between text-xs text-slate-400">
+          <span>Web & PWA Mode</span>
+          <span class="flex items-center gap-1 text-emerald-400 font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden bg-king-navy relative">
+
+      <!-- TAB 1: CHAT SCREEN -->
+      <section id="tab-chat" class="tab-content flex flex-col h-full">
+        <!-- Chat Top Bar -->
+        <div class="px-6 py-3.5 border-b border-king-border bg-king-slate/50 backdrop-blur-md flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></div>
+            <h2 id="currentChatTitle" class="font-semibold text-slate-200 text-sm md:text-base">Royal Intelligence</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">King Engine</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="startNewChatSession()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New Chat</span>
+            </button>
+            <button onclick="clearCurrentChat()" class="p-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition-all" title="Clear Chat">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 custom-scrollbar">
+          
+          <!-- Welcome Hero -->
+          <div id="welcomeMessage" class="max-w-2xl mx-auto text-center py-12 px-4 space-y-6">
+            <div class="w-20 h-20 mx-auto rounded-3xl gold-gradient-bg flex items-center justify-center text-4xl shadow-2xl gold-glow animate-bounce">
+              👑
+            </div>
+            <div class="space-y-2">
+              <h2 class="text-2xl md:text-3xl font-royal font-bold text-white">How may I serve you today?</h2>
+              <p class="text-slate-400 text-sm max-w-md mx-auto">I am KING AI, an advanced intelligence suite ready to write, code, brainstorm, design cinema shots, and create art.</p>
+            </div>
+            
+            <!-- Quick Prompts Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-4">
+              <button onclick="quickPrompt('Write a futuristic screenplay opening scene')" class="p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/40 transition-all text-xs text-slate-300 hover:text-amber-200 group">
+                <div class="font-semibold text-white mb-1 flex items-center gap-2">
+                  <i data-lucide="clapperboard" class="w-4 h-4 text-amber-400"></i> Write Screenplay
+                </div>
+                <span>Draft a cinematic scene in a neon sci-fi metropolis.</span>
+              </button>
+              <button onclick="quickPrompt('Write a full HTML5 game with Canvas in a single script')" class="p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/40 transition-all text-xs text-slate-300 hover:text-amber-200 group">
+                <div class="font-semibold text-white mb-1 flex items-center gap-2">
+                  <i data-lucide="code" class="w-4 h-4 text-blue-400"></i> Code Assistant
+                </div>
+                <span>Generate clean algorithms and frontend code.</span>
+              </button>
+              <button onclick="switchTab('image')" class="p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/40 transition-all text-xs text-slate-300 hover:text-amber-200 group">
+                <div class="font-semibold text-white mb-1 flex items-center gap-2">
+                  <i data-lucide="image" class="w-4 h-4 text-purple-400"></i> Image Studio
+                </div>
+                <span>Create photorealistic 8K art and royal portraits.</span>
+              </button>
+              <button onclick="quickPrompt('Explain quantum computing like I am 10 years old')" class="p-3.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/40 transition-all text-xs text-slate-300 hover:text-amber-200 group">
+                <div class="font-semibold text-white mb-1 flex items-center gap-2">
+                  <i data-lucide="brain" class="w-4 h-4 text-emerald-400"></i> Deep Explanations
+                </div>
+                <span>Break down complex physics and mathematical concepts.</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="p-4 border-t border-king-border bg-king-slate/80 backdrop-blur-md">
+          <form id="chatForm" onsubmit="handleChatSubmit(event)" class="max-w-4xl mx-auto relative flex items-center gap-2">
+            <div class="relative flex-1">
+              <input 
+                id="chatInput" 
+                type="text" 
+                placeholder="Ask King AI anything..." 
+                class="w-full bg-slate-900/90 text-white placeholder-slate-500 text-sm md:text-base rounded-2xl pl-5 pr-12 py-3.5 border border-slate-700 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all shadow-inner"
+                autocomplete="off"
+              >
+              <button 
+                type="button" 
+                onclick="toggleSpeechRecognition()" 
+                id="micBtn"
+                class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-amber-400 transition-colors"
+                title="Voice Input"
+              >
+                <i data-lucide="mic" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <button 
+              type="submit" 
+              id="sendBtn"
+              class="gold-gradient-bg text-slate-950 p-3.5 rounded-2xl font-bold hover:brightness-110 active:scale-95 transition-all shadow-lg flex items-center justify-center"
+            >
+              <i data-lucide="send" class="w-5 h-5"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: IMAGE CREATOR SCREEN -->
+      <section id="tab-image" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl md:text-2xl font-royal font-bold text-white">AI Image Studio</h2>
+              <p class="text-xs md:text-sm text-slate-400">Generate stunning 8K artworks, wallpapers, and photorealistic concept designs.</p>
+            </div>
+          </div>
+
+          <!-- Image Generation Control Card -->
+          <div class="bg-king-card p-5 md:p-6 rounded-2xl border border-king-border space-y-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Prompt Description</label>
+              <textarea 
+                id="imagePromptInput" 
+                rows="3" 
+                placeholder="A royal cybernetic lion wearing an ornate gold crown in a futuristic neon palace, 8k resolution, photorealistic..." 
+                class="w-full bg-slate-900 text-white placeholder-slate-500 text-sm rounded-xl p-4 border border-slate-700 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+              ></textarea>
+            </div>
+
+            <!-- Style Selector -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Artistic Style</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button type="button" onclick="selectImageStyle('cinematic')" class="img-style-btn p-3 rounded-xl border border-purple-500/40 bg-purple-500/10 text-purple-200 text-xs font-semibold flex items-center gap-2">
+                  <i data-lucide="film" class="w-4 h-4"></i> Cinematic 8K
+                </button>
+                <button type="button" onclick="selectImageStyle('gold-royalty')" class="img-style-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2">
+                  <i data-lucide="crown" class="w-4 h-4"></i> Gold Royalty
+                </button>
+                <button type="button" onclick="selectImageStyle('cyberpunk')" class="img-style-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4"></i> Cyberpunk
+                </button>
+                <button type="button" onclick="selectImageStyle('anime')" class="img-style-btn p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2">
+                  <i data-lucide="wand-2" class="w-4 h-4"></i> Anime Master
+                </button>
+              </div>
+            </div>
+
+            <button 
+              onclick="generateImage()" 
+              id="generateImgBtn"
+              class="w-full py-4 rounded-xl font-bold bg-gradient-to-r from-purple-600 via-amber-500 to-rose-500 text-slate-950 hover:brightness-110 active:scale-[0.99] transition-all shadow-lg flex items-center justify-center gap-2"
+            >
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              <span>Generate Masterpiece</span>
+            </button>
+          </div>
+
+          <!-- Generation Result -->
+          <div id="imageResultCard" class="hidden bg-king-card p-6 rounded-2xl border border-king-border space-y-4">
+            <h3 class="font-semibold text-slate-200 text-sm">Generated Artwork</h3>
+            <div class="relative rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center min-h-[350px]">
+              <div id="imageLoadingSpinner" class="hidden flex-col items-center gap-3 text-purple-400">
+                <i data-lucide="loader" class="w-8 h-8 animate-spin"></i>
+                <span class="text-xs font-semibold">Creating your image with AI...</span>
+              </div>
+              <img id="generatedImageDisplay" src="" alt="AI Output" class="w-full max-h-[600px] object-contain rounded-xl">
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2">
+              <span id="generatedPromptCaption" class="text-xs text-slate-400 truncate flex-1"></span>
+              <a id="downloadImgBtn" href="#" download="king-ai-artwork.jpg" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
+                <i data-lucide="download" class="w-4 h-4"></i> Download
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MONOGRAM MAKER SCREEN -->
+      <section id="tab-monogram" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i data-lucide="shield" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl md:text-2xl font-royal font-bold text-white">Royal Monogram & Shield Maker</h2>
+              <p class="text-xs md:text-sm text-slate-400">Design golden heraldic crests, luxury initials, and vector logos.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Controls -->
+            <div class="bg-king-card p-5 md:p-6 rounded-2xl border border-king-border space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Monogram Initials</label>
+                <input 
+                  id="monogramLetters" 
+                  type="text" 
+                  maxlength="3" 
+                  value="KA" 
+                  oninput="renderMonogram()"
+                  class="w-full bg-slate-900 text-white font-royal font-bold text-center text-2xl tracking-widest rounded-xl p-3 border border-slate-700 focus:outline-none focus:border-amber-500"
+                >
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Crown & Crest Style</label>
+                <select id="monogramCrestStyle" onchange="renderMonogram()" class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700 focus:outline-none focus:border-amber-500">
+                  <option value="imperial">Imperial Gold Crown</option>
+                  <option value="shield">Heraldic Shield of Valor</option>
+                  <option value="laurel">Victorian Laurel Wreath</option>
+                  <option value="minimal">Modern Royal Geometric</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Primary Color Finish</label>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="setMonogramColor('#fbbf24', '#b45309')" class="w-9 h-9 rounded-full gold-gradient-bg border-2 border-white/50 shadow"></button>
+                  <button type="button" onclick="setMonogramColor('#e2e8f0', '#475569')" class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-200 to-slate-600 border border-white/20"></button>
+                  <button type="button" onclick="setMonogramColor('#38bdf8', '#0369a1')" class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-sky-700 border border-white/20"></button>
+                  <button type="button" onclick="setMonogramColor('#f43f5e', '#881337')" class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-rose-900 border border-white/20"></button>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="downloadMonogramCanvas()" class="w-full py-3.5 rounded-xl gold-gradient-bg text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Export High-Res PNG</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas Preview -->
+            <div class="bg-king-card p-6 rounded-2xl border border-king-border flex flex-col items-center justify-center space-y-4">
+              <canvas id="monogramCanvas" width="400" height="400" class="w-full max-w-[320px] aspect-square rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl"></canvas>
+              <span class="text-xs text-slate-400">Live 400x400 Vector Canvas Rendering</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CINEMA STUDIO SCREEN -->
+      <section id="tab-cinema" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
+              <i data-lucide="film" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl md:text-2xl font-royal font-bold text-white">King Cinema Studio</h2>
+              <p class="text-xs md:text-sm text-slate-400">AI Video Prompter & Director for Sora, Runway Gen-3, and Kling AI.</p>
+            </div>
+          </div>
+
+          <div class="bg-king-card p-6 rounded-2xl border border-king-border space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Camera Angle & Motion</label>
+                <select id="cinemaCamera" class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700">
+                  <option value="Drone Sweeping Shot 4K">Drone Sweeping Aerial</option>
+                  <option value="Dynamic Steadicam Tracking Shot">Steadicam Tracking</option>
+                  <option value="Cinematic Slow Motion Close-up">Macro Slow-Motion</option>
+                  <option value="First Person FPV High-Speed">FPV Action Drive</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Lighting & Mood</label>
+                <select id="cinemaLighting" class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700">
+                  <option value="Golden Hour Cinematic Sunlight">Golden Hour Warmth</option>
+                  <option value="Cyberpunk Neon Fog Atmospheric">Neon Cyber Fog</option>
+                  <option value="Moody Dramatic Film Noir Chiaroscuro">Dramatic Film Noir</option>
+                  <option value="Epic Sci-Fi Lens Flare 35mm">Anamorphic Sci-Fi</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Aspect Ratio</label>
+                <select id="cinemaAspect" class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700">
+                  <option value="16:9 Widescreen Cinema">16:9 Widescreen</option>
+                  <option value="9:16 Vertical Reel/TikTok">9:16 Vertical Reel</option>
+                  <option value="2.39:1 Anamorphic Ultra-Wide">2.39:1 Anamorphic</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Scene Description</label>
+              <textarea 
+                id="cinemaSceneInput" 
+                rows="3" 
+                placeholder="A mysterious traveler in golden royal armor walking through the gates of a forgotten ancient citadel..." 
+                class="w-full bg-slate-900 text-white placeholder-slate-500 text-sm rounded-xl p-4 border border-slate-700 focus:outline-none focus:border-rose-500"
+              ></textarea>
+            </div>
+
+            <button onclick="generateCinemaPrompt()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+              <i data-lucide="clapperboard" class="w-5 h-5"></i>
+              <span>Compile Master Video Prompt</span>
+            </button>
+          </div>
+
+          <div id="cinemaResultCard" class="hidden bg-king-card p-6 rounded-2xl border border-king-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-slate-200 text-sm">Compiled AI Video Prompt</h3>
+              <button onclick="copyToClipboard('cinemaPromptOutput')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Prompt
+              </button>
+            </div>
+            <div id="cinemaPromptOutput" class="bg-slate-950 p-4 rounded-xl text-slate-300 text-sm font-mono border border-slate-800 select-all"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TOOLS SCREEN -->
+      <section id="tab-tools" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+              <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl md:text-2xl font-royal font-bold text-white">AI Tools Suite</h2>
+              <p class="text-xs md:text-sm text-slate-400">Pre-tuned specialized algorithms for coding, business, storytelling, and study.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div onclick="launchTool('Code Architect', 'Act as a Senior Fullstack Architect. Review, optimize, or write clean, production-grade code for:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="code" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Code Architect</h3>
+              <p class="text-xs text-slate-400">Refactor, debug, and generate robust algorithms in any language.</p>
+            </div>
+
+            <div onclick="launchTool('Executive Copywriter', 'Act as a world-class copywriter. Write a persuasive, high-converting article or sales copy about:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="pen-tool" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Executive Copywriter</h3>
+              <p class="text-xs text-slate-400">Craft persuasive emails, articles, essays, and executive announcements.</p>
+            </div>
+
+            <div onclick="launchTool('Math & Logic Solver', 'Provide a clear, step-by-step mathematical proof and explanation for the following problem:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Math & Logic Solver</h3>
+              <p class="text-xs text-slate-400">Step-by-step solutions for calculus, physics, and algebraic proofs.</p>
+            </div>
+
+            <div onclick="launchTool('Business Strategist', 'Act as a Fortune 500 startup advisor. Create a business model, market strategy, and revenue roadmap for:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Business Strategist</h3>
+              <p class="text-xs text-slate-400">Market analysis, monetization plans, and pitch deck formulas.</p>
+            </div>
+
+            <div onclick="launchTool('Universal Translator', 'Translate the following text accurately with cultural nuance into Spanish, French, Arabic, and Japanese:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="languages" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Universal Translator</h3>
+              <p class="text-xs text-slate-400">Multi-language fluent translations with contextual sensitivity.</p>
+            </div>
+
+            <div onclick="launchTool('Story Novelist', 'Write an immersive, atmospheric story scene with rich dialogue and worldbuilding about:')" class="p-5 rounded-2xl bg-king-card border border-king-border hover:border-amber-500/50 hover:bg-slate-800 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">Story Novelist</h3>
+              <p class="text-xs text-slate-400">Write epic fantasy, sci-fi adventures, and cinematic character arcs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: MEDIA GALLERY SCREEN -->
+      <section id="tab-gallery" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="image" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-xl md:text-2xl font-royal font-bold text-white">Media Vault</h2>
+                <p class="text-xs md:text-sm text-slate-400">Your generated creations, monograms, and saved artworks.</p>
+              </div>
+            </div>
+            <button onclick="clearMediaGallery()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">
+              Clear Gallery
+            </button>
+          </div>
+
+          <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <!-- Dynamic Gallery Items -->
+          </div>
+          <div id="emptyGalleryNotice" class="text-center py-16 text-slate-500">
+            <i data-lucide="image" class="w-12 h-12 mx-auto mb-3 opacity-40"></i>
+            <p>No generated artworks yet. Head to Image Studio to create some!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SETTINGS SCREEN -->
+      <section id="tab-settings" class="tab-content flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar hidden">
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400">
+              <i data-lucide="settings" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl md:text-2xl font-royal font-bold text-white">App Configuration</h2>
+              <p class="text-xs md:text-sm text-slate-400">Customize AI models, API keys, and voice synthesizer.</p>
+            </div>
+          </div>
+
+          <div class="bg-king-card p-6 rounded-2xl border border-king-border space-y-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">AI Engine Model</label>
+              <select id="aiModelSelect" class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700">
+                <option value="gemini-flash">Gemini 2.5 Flash (Ultra Fast & Smart)</option>
+                <option value="gemini-pro">Gemini 2.5 Pro (Deep Reasoning & Coding)</option>
+                <option value="gpt-4o">GPT-4o Omnimodal</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Custom Gemini API Key (Optional)</label>
+              <input 
+                id="customApiKeyInput" 
+                type="password" 
+                placeholder="AIzaSy..." 
+                class="w-full bg-slate-900 text-white text-sm rounded-xl p-3 border border-slate-700 focus:outline-none focus:border-amber-500"
+              >
+              <p class="text-[11px] text-slate-400 mt-1">Leaves empty to use the built-in instant intelligence engine.</p>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-t border-slate-800">
+              <div>
+                <h4 class="text-sm font-semibold text-white">Voice Speech Synthesis</h4>
+                <p class="text-xs text-slate-400">Read AI responses aloud with natural voice</p>
+              </div>
+              <input id="ttsToggle" type="checkbox" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex justify-between">
+              <button onclick="saveSettings()" class="px-6 py-2.5 gold-gradient-bg text-slate-950 font-bold rounded-xl text-sm hover:brightness-110 transition-all">
+                Save Preferences
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Application Logic Scripts -->
+  <script>
+    // State management
+    let currentTab = 'chat';
+    let chatHistory = JSON.parse(localStorage.getItem('king_ai_chats') || '[]');
+    let currentChatId = null;
+    let galleryItems = JSON.parse(localStorage.getItem('king_ai_gallery') || '[]');
+    let activeImageStyle = 'cinematic';
+    let monogramColorPrimary = '#fbbf24';
+    let monogramColorSecondary = '#b45309';
+    let isSpeaking = false;
+
+    // Initialize UI
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initChats();
+      renderMonogram();
+      renderGallery();
+      loadSettings();
+      setupMobileMenu();
+    });
+
+    // Mobile Sidebar Setup
+    function setupMobileMenu() {
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const closeBtn = document.getElementById('closeSidebarBtn');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+
+      if (menuBtn) menuBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (overlay) overlay.addEventListener('click', closeSidebar);
+    }
+
+    // Switch Tabs
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('bg-amber-500/10', 'text-amber-400', 'border', 'border-amber-500/30');
+        el.classList.add('text-slate-300');
+      });
+
+      const activeTabEl = document.getElementById(`tab-${tabId}`);
+      const activeNavEl = document.getElementById(`nav-${tabId}`);
+      if (activeTabEl) activeTabEl.classList.remove('hidden');
+      if (activeNavEl) {
+        activeNavEl.classList.add('bg-amber-500/10', 'text-amber-400', 'border', 'border-amber-500/30');
+        activeNavEl.classList.remove('text-slate-300');
+      }
+
+      // Close mobile drawer on tab click
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.add('-translate-x-full');
+        if (overlay) overlay.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    // Initialize Chats
+    function initChats() {
+      if (chatHistory.length === 0) {
+        startNewChatSession();
+      } else {
+        loadChatSession(chatHistory[0].id);
+      }
+      renderChatHistoryNav();
+    }
+
+    function renderChatHistoryNav() {
+      const container = document.getElementById('chatHistoryList');
+      if (!container) return;
+      container.innerHTML = '';
+      chatHistory.forEach(chat => {
+        const btn = document.createElement('div');
+        btn.className = `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+          chat.id === currentChatId ? 'bg-slate-800 text-amber-300 border border-amber-500/20' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+        }`;
+        btn.onclick = () => loadChatSession(chat.id);
+        btn.innerHTML = `
+          <span class="truncate flex-1">${chat.title || 'New Session'}</span>
+          <button onclick="event.stopPropagation(); deleteChatSession('${chat.id}')" class="opacity-40 hover:opacity-100 hover:text-rose-400 p-1">
+            <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        container.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    function startNewChatSession() {
+      const newChat = {
+        id: 'chat_' + Date.now(),
+        title: 'New Royal Session',
+        messages: []
+      };
+      chatHistory.unshift(newChat);
+      saveChatsToStorage();
+      loadChatSession(newChat.id);
+      switchTab('chat');
+    }
+
+    function loadChatSession(id) {
+      currentChatId = id;
+      const chat = chatHistory.find(c => c.id === id);
+      const messagesContainer = document.getElementById('chatMessages');
+      const titleEl = document.getElementById('currentChatTitle');
+      
+      if (!chat || !messagesContainer) return;
+      if (titleEl) titleEl.innerText = chat.title || 'Royal Intelligence';
+
+      messagesContainer.innerHTML = '';
+      if (chat.messages.length === 0) {
+        const welcome = document.getElementById('welcomeMessage');
+        if (welcome) messagesContainer.appendChild(welcome.cloneNode(true));
+      } else {
+        chat.messages.forEach(msg => appendMessageUI(msg.role, msg.content, false));
+      }
+      renderChatHistoryNav();
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function deleteChatSession(id) {
+      chatHistory = chatHistory.filter(c => c.id !== id);
+      saveChatsToStorage();
+      if (chatHistory.length === 0) {
+        startNewChatSession();
+      } else if (currentChatId === id) {
+        loadChatSession(chatHistory[0].id);
+      } else {
+        renderChatHistoryNav();
+      }
+    }
+
+    function saveChatsToStorage() {
+      localStorage.setItem('king_ai_chats', JSON.stringify(chatHistory));
+    }
+
+    function clearCurrentChat() {
+      const chat = chatHistory.find(c => c.id === currentChatId);
+      if (chat) {
+        chat.messages = [];
+        saveChatsToStorage();
+        loadChatSession(currentChatId);
+      }
+    }
+
+    function quickPrompt(text) {
+      document.getElementById('chatInput').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    // Chat Submission & AI Response Generation
+    async function handleChatSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const currentChat = chatHistory.find(c => c.id === currentChatId);
+      if (!currentChat) return;
+
+      // Set chat title if first message
+      if (currentChat.messages.length === 0) {
+        currentChat.title = text.slice(0, 24) + (text.length > 24 ? '...' : '');
+      }
+
+      currentChat.messages.push({ role: 'user', content: text });
+      appendMessageUI('user', text, true);
+      saveChatsToStorage();
+
+      // Show typing indicator
+      const typingEl = appendTypingIndicator();
+
+      try {
+        const responseText = await queryAI(text, currentChat.messages);
+        typingEl.remove();
+        currentChat.messages.push({ role: 'assistant', content: responseText });
+        saveChatsToStorage();
+        appendMessageUI('assistant', responseText, true);
+
+        // Check TTS
+        const ttsEnabled = document.getElementById('ttsToggle')?.checked;
+        if (ttsEnabled) {
+          speakText(responseText);
+        }
+      } catch (err) {
+        typingEl.remove();
+        appendMessageUI('assistant', '⚠️ Unable to connect to neural services. Please verify your connection or API key.', true);
+      }
+    }
+
+    function appendMessageUI(role, content, scrollToBottom = true) {
+      const container = document.getElementById('chatMessages');
+      const welcome = container.querySelector('#welcomeMessage');
+      if (welcome) welcome.remove();
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `flex gap-3 max-w-3xl ${role === 'user' ? 'ml-auto flex-row-reverse' : ''}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = `w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 shadow-md ${
+        role === 'user' ? 'bg-slate-700 text-white' : 'gold-gradient-bg text-slate-950 font-royal'
+      }`;
+      avatar.innerText = role === 'user' ? 'YOU' : '👑';
+
+      const bubble = document.createElement('div');
+      bubble.className = `rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+        role === 'user' 
+          ? 'bg-amber-500/20 text-amber-100 border border-amber-500/30' 
+          : 'bg-king-card text-slate-200 border border-king-border shadow-lg'
+      }`;
+
+      if (role === 'assistant' && typeof marked !== 'undefined') {
+        bubble.innerHTML = marked.parse(content);
+      } else {
+        bubble.innerText = content;
+      }
+
+      msgDiv.appendChild(avatar);
+      msgDiv.appendChild(bubble);
+      container.appendChild(msgDiv);
+
+      if (scrollToBottom) {
+        container.scrollTop = container.scrollHeight;
+      }
+      lucide.createIcons();
+    }
+
+    function appendTypingIndicator() {
+      const container = document.getElementById('chatMessages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'flex gap-3 max-w-3xl items-center';
+      msgDiv.id = 'typingIndicator';
+      msgDiv.innerHTML = `
+        <div class="w-8 h-8 rounded-xl gold-gradient-bg flex items-center justify-center text-xs font-bold text-slate-950">👑</div>
+        <div class="bg-king-card px-4 py-3 rounded-2xl border border-king-border flex items-center gap-1.5 text-amber-400">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-bounce"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-bounce" style="animation-delay: 0.2s"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-bounce" style="animation-delay: 0.4s"></span>
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+      return msgDiv;
+    }
+
+    // Dynamic AI Query Engine (supports custom keys or built-in intelligent engine)
+    async function queryAI(prompt, history) {
+      const customKey = localStorage.getItem('king_ai_api_key');
+      
+      if (customKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${customKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: history.map(h => ({
+              role: h.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: h.content }]
+            }))
+          })
+        });
+        const data = await res.json();
+        if (data.candidates && data.candidates[0].content.parts[0].text) {
+          return data.candidates[0].content.parts[0].text;
+        }
+      }
+
+      // Intelligent Built-in Assistant Logic
+      await new Promise(r => setTimeout(r, 600));
+      const lower = prompt.toLowerCase();
+
+      if (lower.includes('hello') || lower.includes('hi')) {
+        return "Greetings! I am **KING AI**, your royal intelligence assistant. How may I assist your realm today? You can ask me to write code, design cinema shots, generate 8K imagery, or solve complex problems.";
+      }
+      if (lower.includes('code') || lower.includes('function') || lower.includes('html') || lower.includes('javascript')) {
+        return "Here is a clean, structured solution for you:\n\n```javascript\n// King AI Optimized Solution\nfunction calculateRoyalMatrix(input) {\n  return input\n    .filter(Boolean)\n    .map(x => x * 2)\n    .reduce((acc, curr) => acc + curr, 0);\n}\n\nconsole.log(calculateRoyalMatrix([10, 20, 30])); // Output: 120\n```\n\nLet me know if you need this adapted into Kotlin, Python, or TypeScript!";
+      }
+      if (lower.includes('screenplay') || lower.includes('cinema') || lower.includes('scene')) {
+        return "### SCENE START: NEO-BABYLON - DUSK\n\n**EXT. CYBER PALACE GATES - NIGHT**\n\nRain glistens like liquid gold across obsidian cobblestones. A lone figure in gilded aerodynamic armor steps through the electromagnetic barrier.\n\n**ROYAL TRAVELER**\n*(whispering to AI visor)*\n'Initialize the sovereign override protocol.'\n\nA pulse of cyan energy ripples through the citadel spire as the colossal gates groan open.\n\n*(Camera pulls back into an aerial 360-degree drone sweeping shot as lightning illuminates the skyline)*.";
+      }
+
+      return `👑 **King AI Response**:\n\nRegarding "${prompt}":\n\n1. **Core Insight**: Approaching this with precision requires balancing creative clarity and structured logic.\n2. **Actionable Step**: You can implement this solution directly into your workflow using modular components.\n3. **Pro Tip**: Use the **Tools Suite** in the left menu for specialized coding, math solving, or cinema prompting.`;
+    }
+
+    // Image Generator
+    function selectImageStyle(style) {
+      activeImageStyle = style;
+      document.querySelectorAll('.img-style-btn').forEach(btn => {
+        btn.classList.remove('border-purple-500/40', 'bg-purple-500/10', 'text-purple-200');
+        btn.classList.add('border-slate-700', 'bg-slate-900', 'text-slate-300');
+      });
+      event.currentTarget.classList.add('border-purple-500/40', 'bg-purple-500/10', 'text-purple-200');
+      event.currentTarget.classList.remove('border-slate-700', 'bg-slate-900', 'text-slate-300');
+    }
+
+    async function generateImage() {
+      const promptInput = document.getElementById('imagePromptInput');
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      const resultCard = document.getElementById('imageResultCard');
+      const spinner = document.getElementById('imageLoadingSpinner');
+      const imgDisplay = document.getElementById('generatedImageDisplay');
+      const caption = document.getElementById('generatedPromptCaption');
+      const downloadBtn = document.getElementById('downloadImgBtn');
+
+      resultCard.classList.remove('hidden');
+      spinner.classList.remove('hidden');
+      imgDisplay.classList.add('hidden');
+
+      const styleSuffix = activeImageStyle === 'gold-royalty' 
+        ? ', gold foil embellishments, ornate crown, regal luxury, cinematic lighting, 8k resolution' 
+        : activeImageStyle === 'cyberpunk' 
+        ? ', neon lighting, cyberpunk metropolis, highly detailed 8k octane render' 
+        : activeImageStyle === 'anime'
+        ? ', makoto shinkai style, studio ghibli anime masterpiece, vibrant colors, 4k'
+        : ', cinematic 8k, photorealistic, dramatic lighting, shot on 35mm lens';
+
+      const fullPrompt = encodeURIComponent(prompt + styleSuffix);
+      const imageUrl = `https://image.pollinations.ai/prompt/${fullPrompt}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}`;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        spinner.classList.add('hidden');
+        imgDisplay.src = imageUrl;
+        imgDisplay.classList.remove('hidden');
+        caption.innerText = prompt;
+        downloadBtn.href = imageUrl;
+
+        // Add to gallery
+        galleryItems.unshift({ url: imageUrl, prompt: prompt, date: new Date().toLocaleDateString() });
+        localStorage.setItem('king_ai_gallery', JSON.stringify(galleryItems));
+        renderGallery();
+      };
+      img.src = imageUrl;
+    }
+
+    // Monogram Maker Canvas Renderer
+    function setMonogramColor(primary, secondary) {
+      monogramColorPrimary = primary;
+      monogramColorSecondary = secondary;
+      renderMonogram();
+    }
+
+    function renderMonogram() {
+      const canvas = document.getElementById('monogramCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const letters = (document.getElementById('monogramLetters')?.value || 'KA').toUpperCase();
+      const style = document.getElementById('monogramCrestStyle')?.value || 'imperial';
+
+      ctx.clearRect(0, 0, 400, 400);
+
+      // Dark Luxury Radial Gradient Background
+      const bgGrad = ctx.createRadialGradient(200, 200, 20, 200, 200, 200);
+      bgGrad.addColorStop(0, '#1e293b');
+      bgGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 400, 400);
+
+      // Gold Metallic Gradient
+      const goldGrad = ctx.createLinearGradient(100, 100, 300, 300);
+      goldGrad.addColorStop(0, monogramColorPrimary);
+      goldGrad.addColorStop(0.5, '#ffffff');
+      goldGrad.addColorStop(1, monogramColorSecondary);
+
+      // Outer Shield / Crest Ring
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = goldGrad;
+      ctx.shadowColor = monogramColorPrimary;
+      ctx.shadowBlur = 15;
+
+      if (style === 'imperial' || style === 'minimal') {
+        ctx.beginPath();
+        ctx.arc(200, 200, 150, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(200, 200, 138, 0, Math.PI * 2);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (style === 'shield') {
+        ctx.beginPath();
+        ctx.moveTo(200, 60);
+        ctx.lineTo(320, 120);
+        ctx.lineTo(320, 240);
+        ctx.quadraticCurveTo(320, 340, 200, 370);
+        ctx.quadraticCurveTo(80, 340, 80, 240);
+        ctx.lineTo(80, 120);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Crown Graphic
+      ctx.font = '48px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👑', 200, 125);
+
+      // Monogram Letters
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = goldGrad;
+      ctx.font = 'bold 76px "Cinzel", Georgia, serif';
+      ctx.fillText(letters, 200, 225);
+
+      // Subtitle
+      ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.letterSpacing = '4px';
+      ctx.fillText('ROYAL HERITAGE', 200, 280);
+    }
+
+    function downloadMonogramCanvas() {
+      const canvas = document.getElementById('monogramCanvas');
+      const link = document.createElement('a');
+      link.download = 'king-ai-monogram.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Cinema Studio Prompt Generator
+    function generateCinemaPrompt() {
+      const camera = document.getElementById('cinemaCamera').value;
+      const lighting = document.getElementById('cinemaLighting').value;
+      const aspect = document.getElementById('cinemaAspect').value;
+      const scene = document.getElementById('cinemaSceneInput').value.trim() || 'A royal cinematic scene with majestic aura';
+
+      const compiled = `[KING CINEMA 8K DIRECTIVE]: ${scene}, captured in ${camera}, with ${lighting}, hyperrealistic motion physics, shot on Arri Alexa LF 35mm lens, master color grading, aspect ratio ${aspect}, ultra-detailed volumetrics --v 6.0 --motion 7`;
+
+      const card = document.getElementById('cinemaResultCard');
+      const out = document.getElementById('cinemaPromptOutput');
+      out.innerText = compiled;
+      card.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Media Gallery
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('emptyGalleryNotice');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+      if (galleryItems.length === 0) {
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      galleryItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'group relative rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shadow-md';
+        card.innerHTML = `
+          <img src="${item.url}" alt="${item.prompt}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+            <p class="text-xs text-white line-clamp-2">${item.prompt}</p>
+            <a href="${item.url}" target="_blank" download class="mt-2 text-[11px] font-bold text-amber-300 flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Save File
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function clearMediaGallery() {
+      galleryItems = [];
+      localStorage.removeItem('king_ai_gallery');
+      renderGallery();
+    }
+
+    // Tool Prompt Launcher
+    function launchTool(toolName, systemPrompt) {
+      switchTab('chat');
+      const input = document.getElementById('chatInput');
+      input.value = `${systemPrompt} `;
+      input.focus();
+    }
+
+    // Settings
+    function saveSettings() {
+      const apiKey = document.getElementById('customApiKeyInput')?.value.trim();
+      const model = document.getElementById('aiModelSelect')?.value;
+      const tts = document.getElementById('ttsToggle')?.checked;
+
+      localStorage.setItem('king_ai_api_key', apiKey || '');
+      localStorage.setItem('king_ai_model', model || 'gemini-flash');
+      localStorage.setItem('king_ai_tts', tts ? 'true' : 'false');
+      alert('👑 Settings saved successfully!');
+    }
+
+    function loadSettings() {
+      const apiKey = localStorage.getItem('king_ai_api_key');
+      const model = localStorage.getItem('king_ai_model');
+      const tts = localStorage.getItem('king_ai_tts');
+
+      if (apiKey && document.getElementById('customApiKeyInput')) document.getElementById('customApiKeyInput').value = apiKey;
+      if (model && document.getElementById('aiModelSelect')) document.getElementById('aiModelSelect').value = model;
+      if (tts && document.getElementById('ttsToggle')) document.getElementById('ttsToggle').checked = tts === 'true';
+    }
+
+    // Voice & Speech Synthesis
+    function toggleSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Voice input is not supported in this browser. Please use Chrome/Edge or Safari.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.onstart = () => {
+        document.getElementById('micBtn')?.classList.add('text-rose-400', 'animate-pulse');
+      };
+      recognition.onresult = (e) => {
+        document.getElementById('chatInput').value = e.results[0][0].transcript;
+      };
+      recognition.onend = () => {
+        document.getElementById('micBtn')?.classList.remove('text-rose-400', 'animate-pulse');
+      };
+      recognition.start();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#`_]/g, '');
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function copyToClipboard(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        alert('Copied to clipboard!');
+      });
+    }
+  </script>
+</body>
+</html>
